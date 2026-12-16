@@ -12,7 +12,7 @@ def test_integration_manifest_is_valid() -> None:
         (ROOT / "custom_components" / "beszel" / "manifest.json").read_text()
     )
     assert manifest["domain"] == "beszel"
-    assert manifest["config_flow"] is True
+    assert manifest["config_flow"] is False
 
 
 def test_hacs_metadata_is_valid() -> None:
