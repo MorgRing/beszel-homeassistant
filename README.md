@@ -4,7 +4,7 @@ A custom Home Assistant integration for monitoring Beszel systems.
 
 ## Project status
 
-<badge>Early development</badge>
+**Early development**
 
 The repository currently contains the initial development scaffold. The Beszel API
 connection and sensor implementation are not yet available.
