@@ -1,10 +1,10 @@
 """Basic checks for the initial project scaffold."""
 
 import json
-import pathlib
+from pathlib import Path
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_integration_manifest_is_valid() -> None:
