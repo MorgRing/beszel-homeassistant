@@ -45,14 +45,30 @@ async def async_setup_entry(
     entry: ConfigEntry[BeszelCoordinator],
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Beszel sensors for every monitored system."""
+    """Set up Beszel sensors and add entities for systems discovered later."""
     coordinator = entry.runtime_data
-    entities = [
-        BeszelSensor(coordinator, system_id, description, system_data)
-        for system_id, system_data in coordinator.data.items()
-        for description in SENSOR_DESCRIPTIONS
-    ]
-    async_add_entities(entities)
+    known_system_ids: set[str] = set()
+
+    def add_new_systems() -> None:
+        """Add sensors for systems not seen during earlier updates."""
+        new_systems = [
+            (system_id, system_data)
+            for system_id, system_data in coordinator.data.items()
+            if system_id not in known_system_ids
+        ]
+        if not new_systems:
+            return
+
+        entities = [
+            BeszelSensor(coordinator, system_id, description, system_data)
+            for system_id, system_data in new_systems
+            for description in SENSOR_DESCRIPTIONS
+        ]
+        known_system_ids.update(system_id for system_id, _ in new_systems)
+        async_add_entities(entities)
+
+    add_new_systems()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_systems))
 
 
 class BeszelSensor(CoordinatorEntity[BeszelCoordinator], SensorEntity):
