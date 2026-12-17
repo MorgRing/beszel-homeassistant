@@ -1,11 +1,45 @@
 """The Beszel Home Assistant integration."""
 
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import BeszelApiClient
+from .const import (
+    CONF_URL,
+    DOMAIN,
+    PLATFORMS,
+)
+from .coordinator import BeszelCoordinator
+
+type BeszelConfigEntry = ConfigEntry[BeszelCoordinator]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Set up the Beszel integration.
-
-    Runtime setup will be implemented alongside the verified Beszel API client.
-    """
+    """Set up the Beszel integration from YAML (not supported)."""
     return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: BeszelConfigEntry) -> bool:
+    """Set up Beszel from a config entry."""
+    client = BeszelApiClient(
+        entry.data[CONF_URL],
+        entry.data["username"],
+        entry.data["password"],
+        async_get_clientsession(hass),
+    )
+    coordinator = BeszelCoordinator(hass, client)
+    await coordinator.async_config_entry_first_refresh()
+
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: BeszelConfigEntry) -> bool:
+    """Unload a Beszel config entry."""
+    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return True
+    return False

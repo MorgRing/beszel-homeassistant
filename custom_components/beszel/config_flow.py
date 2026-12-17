@@ -12,9 +12,7 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import BeszelApiClient, BeszelApiError, BeszelAuthError
-from .const import DOMAIN
-
-CONF_URL = "url"
+from .const import CONF_URL, DOMAIN
 
 
 class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -30,6 +28,7 @@ class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             base_url = user_input[CONF_URL].strip().rstrip("/")
+            username = user_input[CONF_USERNAME].strip()
             parsed_url = urlparse(base_url)
 
             if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
@@ -37,7 +36,7 @@ class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 client = BeszelApiClient(
                     base_url,
-                    user_input[CONF_USERNAME].strip(),
+                    username,
                     user_input[CONF_PASSWORD],
                     async_get_clientsession(self.hass),
                 )
@@ -50,7 +49,7 @@ class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
                 except BeszelApiError:
                     errors["base"] = "cannot_connect"
                 else:
-                    unique_id = f"{base_url}|{user_input[CONF_USERNAME].strip()}"
+                    unique_id = f"{base_url}|{username}"
                     await self.async_set_unique_id(unique_id)
                     self._abort_if_unique_id_configured()
 
@@ -58,7 +57,7 @@ class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
                         title=f"Beszel ({parsed_url.netloc})",
                         data={
                             CONF_URL: base_url,
-                            CONF_USERNAME: user_input[CONF_USERNAME].strip(),
+                            CONF_USERNAME: username,
                             CONF_PASSWORD: user_input[CONF_PASSWORD],
                         },
                     )
