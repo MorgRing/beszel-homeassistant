@@ -1,4 +1,4 @@
-"""Config flow for the Beszel integration."""
+""""Config flow for the Beszel integration."""
 
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ class BeszelConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_URL): str,
-                    probatio.Required(CONF_USERNAME): str,
-                    probatio.Required(CONF_PASSWORD): str,
+                    vol.Required(CONF_USERNAME): str,
+                    vol.Required(CONF_PASSWORD): str,
                 }
             ),
             errors=errors,
