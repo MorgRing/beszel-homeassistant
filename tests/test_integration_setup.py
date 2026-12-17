@@ -92,7 +92,7 @@ async def test_sensor_values_update_after_coordinator_refresh(
     assert get_sensor_state(hass, "system-1", "dp").state == "75.0"
 
 
-async def test_missing_or_invalid_stats_make_sensors_unavailable(
+async def test_missing_or_invalid_stats_have_unknown_state(
     hass, enable_custom_integrations
 ) -> None:
     """Missing and non-numeric metrics are exposed as unavailable."""
@@ -112,9 +112,9 @@ async def test_missing_or_invalid_stats_make_sensors_unavailable(
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    assert get_sensor_state(hass, "system-1", "cpu").state == "unavailable"
-    assert get_sensor_state(hass, "system-1", "mp").state == "unavailable"
-    assert get_sensor_state(hass, "system-1", "dp").state == "unavailable"
+    assert get_sensor_state(hass, "system-1", "cpu").state == "unknown"
+    assert get_sensor_state(hass, "system-1", "mp").state == "unknown"
+    assert get_sensor_state(hass, "system-1", "dp").state == "unknown"
 
 
 async def test_new_system_adds_sensors_after_refresh(
