@@ -2,7 +2,6 @@ name: Validate
 
 on:
   workflow_dispatch:
-
   push:
   pull_request:
 
@@ -75,12 +74,6 @@ jobs:
             sleep 5
           done
           echo "Home Assistant API did not become available within 7.5 minutes."
-          docker logs ha-smoke
-          exit 1
-            fi
-            sleep 5
-          done
-          echo "Home Assistant did not finish starting within 7.5 minutes."
           docker logs ha-smoke
           exit 1
 
