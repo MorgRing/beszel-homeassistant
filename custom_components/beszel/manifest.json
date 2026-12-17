@@ -1,8 +1,8 @@
 {
   "domain": "beszel",
   "name": "Beszel",
-  "config_flow": true,
   "codeowners": ["@MorgRing"],
+  "config_flow": true,
   "documentation": "https://github.com/MorgRing/beszel-homeassistant",
   "issue_tracker": "https://github.com/MorgRing/beszel-homeassistant/issues",
   "iot_class": "local_polling",
