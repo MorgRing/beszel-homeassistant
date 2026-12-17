@@ -53,6 +53,7 @@ jobs:
       - name: Start Home Assistant Core with Beszel integration
         run: |
           docker run -d --name ha-smoke \
+            -p 8123:8123 \
             -v "$PWD/.github/ha-smoke-config:/config" \
             -v "$PWD/custom_components/beszel:/config/custom_components/beszel:ro" \
             -e TZ=UTC \
@@ -61,14 +62,21 @@ jobs:
       - name: Wait for Home Assistant startup
         run: |
           for attempt in $(seq 1 90); do
-            if docker logs ha-smoke 2>&1 | grep -q "Home Assistant initialized"; then
-              echo "Home Assistant started successfully."
+            status=$(curl --silent --output /dev/null --write-out "%{http_code}" http://127.0.0.1:8123/api/ || true)
+            if [ "$status" = "200" ] || [ "$status" = "401" ]; then
+              echo "Home Assistant API is responding (HTTP $status)."
               exit 0
             fi
             if [ "$(docker inspect -f '{{.State.Running}}' ha-smoke 2>/dev/null)" != "true" ]; then
               echo "Home Assistant container stopped unexpectedly."
               docker logs ha-smoke
               exit 1
+            fi
+            sleep 5
+          done
+          echo "Home Assistant API did not become available within 7.5 minutes."
+          docker logs ha-smoke
+          exit 1
             fi
             sleep 5
           done
