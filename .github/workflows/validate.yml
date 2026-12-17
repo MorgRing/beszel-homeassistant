@@ -39,6 +39,51 @@ jobs:
       - name: Run tests
         run: pytest
 
+  ha-core-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Home Assistant configuration
+        run: |
+          mkdir -p .github/ha-smoke-config
+          printf 'default_config:\n' > .github/ha-smoke-config/configuration.yaml
+
+      - name: Start Home Assistant Core with Beszel integration
+        run: |
+          docker run -d --name ha-smoke \
+            -v "$PWD/.github/ha-smoke-config:/config" \
+            -v "$PWD/custom_components/beszel:/config/custom_components/beszel:ro" \
+            -e TZ=UTC \
+            ghcr.io/home-assistant/home-assistant:stable
+
+      - name: Wait for Home Assistant startup
+        run: |
+          for attempt in $(seq 1 90); do
+            if docker logs ha-smoke 2>&1 | grep -q "Home Assistant initialized"; then
+              echo "Home Assistant started successfully."
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' ha-smoke 2>/dev/null)" != "true" ]; then
+              echo "Home Assistant container stopped unexpectedly."
+              docker logs ha-smoke
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "Home Assistant did not finish starting within 7.5 minutes."
+          docker logs ha-smoke
+          exit 1
+
+      - name: Show Home Assistant startup log
+        if: always()
+        run: docker logs ha-smoke 2>&1 | tail -n 100 || true
+
+      - name: Stop Home Assistant
+        if: always()
+        run: docker rm -f ha-smoke || true
+
   hacs:
     runs-on: ubuntu-latest
     steps:
