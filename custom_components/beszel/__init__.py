@@ -8,11 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import BeszelApiClient
-from .const import (
-    CONF_URL,
-    DOMAIN,
-    PLATFORMS,
-)
+from .const import CONF_URL, PLATFORMS
 from .coordinator import BeszelCoordinator
 
 type BeszelConfigEntry = ConfigEntry[BeszelCoordinator]
@@ -41,6 +37,4 @@ async def async_setup_entry(hass: HomeAssistant, entry: BeszelConfigEntry) -> bo
 
 async def async_unload_entry(hass: HomeAssistant, entry: BeszelConfigEntry) -> bool:
     """Unload a Beszel config entry."""
-    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        return True
-    return False
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
