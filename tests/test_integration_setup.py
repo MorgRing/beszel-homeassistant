@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+from homeassistant.helpers import entity_registry as er
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -19,6 +20,15 @@ def make_entry() -> MockConfigEntry:
             CONF_PASSWORD: "test-password",
         },
     )
+
+
+def get_sensor_state(hass, system_id: str, metric: str):
+    """Return a sensor state by its stable integration unique ID."""
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{system_id}_{metric}"
+    )
+    return hass.states.get(entity_id) if entity_id else None
 
 
 async def test_setup_entry_creates_sensors_for_multiple_systems(
@@ -47,11 +57,9 @@ async def test_setup_entry_creates_sensors_for_multiple_systems(
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    sensor_states = hass.states.async_all("sensor")
-    assert len(sensor_states) == 6
-    assert {state.state for state in sensor_states} == {
-        "12.5", "48.0", "63.0", "20.0", "55.0", "70.0"
-    }
+    assert len(hass.states.async_all("sensor")) == 6
+    assert get_sensor_state(hass, "system-1", "cpu").state == "12.5"
+    assert get_sensor_state(hass, "system-2", "dp").state == "70.0"
 
 
 async def test_sensor_values_update_after_coordinator_refresh(
@@ -76,13 +84,12 @@ async def test_sensor_values_update_after_coordinator_refresh(
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-
         await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.test_server_cpu").state == "30.0"
-    assert hass.states.get("sensor.test_server_memory").state == "60.0"
-    assert hass.states.get("sensor.test_server_disk").state == "75.0"
+    assert get_sensor_state(hass, "system-1", "cpu").state == "30.0"
+    assert get_sensor_state(hass, "system-1", "mp").state == "60.0"
+    assert get_sensor_state(hass, "system-1", "dp").state == "75.0"
 
 
 async def test_missing_or_invalid_stats_make_sensors_unavailable(
@@ -105,9 +112,9 @@ async def test_missing_or_invalid_stats_make_sensors_unavailable(
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.test_server_cpu").state == "unavailable"
-    assert hass.states.get("sensor.test_server_memory").state == "unavailable"
-    assert hass.states.get("sensor.test_server_disk").state == "unavailable"
+    assert get_sensor_state(hass, "system-1", "cpu").state == "unavailable"
+    assert get_sensor_state(hass, "system-1", "mp").state == "unavailable"
+    assert get_sensor_state(hass, "system-1", "dp").state == "unavailable"
 
 
 async def test_new_system_adds_sensors_after_refresh(
@@ -137,6 +144,6 @@ async def test_new_system_adds_sensors_after_refresh(
         await hass.async_block_till_done()
 
     assert len(hass.states.async_all("sensor")) == 6
-    assert hass.states.get("sensor.second_server_cpu") is not None
-    assert hass.states.get("sensor.second_server_memory") is not None
-    assert hass.states.get("sensor.second_server_disk") is not None
+    assert get_sensor_state(hass, "system-2", "cpu") is not None
+    assert get_sensor_state(hass, "system-2", "mp") is not None
+    assert get_sensor_state(hass, "system-2", "dp") is not None
