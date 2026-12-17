@@ -4,8 +4,8 @@
   "codeowners": ["@MorgRing"],
   "config_flow": true,
   "documentation": "https://github.com/MorgRing/beszel-homeassistant",
-  "issue_tracker": "https://github.com/MorgRing/beszel-homeassistant/issues",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/MorgRing/beszel-homeassistant/issues",
   "requirements": [],
   "version": "0.1.0"
 }
