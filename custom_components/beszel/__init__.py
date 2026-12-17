@@ -5,13 +5,16 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import BeszelApiClient
-from .const import CONF_URL, PLATFORMS
+from .const import CONF_URL, DOMAIN, PLATFORMS
 from .coordinator import BeszelCoordinator
 
 type BeszelConfigEntry = ConfigEntry[BeszelCoordinator]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
