@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Beszel",
+        "description": "Enter the URL of your Beszel Hub and your login details.",
+        "data": {
+          "url": "Beszel Hub URL",
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter a valid URL starting with http:// or https://.",
+      "invalid_auth": "The username or password was rejected.",
+      "cannot_connect": "Could not connect to Beszel or read its systems."
+    },
+    "abort": {
+      "already_configured": "This Beszel account is already configured."
+    }
+  }
+}
